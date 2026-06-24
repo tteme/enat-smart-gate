@@ -1,0 +1,947 @@
+# Enat Smart Gate API Design and  Documentation
+
+## Project Overview
+
+Enat Smart Gate is a smart vehicle access and payment control system for residential compounds. The system manages residents, vehicles, monthly payments, and gate access validation.
+
+**1. Auth Api and Docs
+    **1.1 User Register
+        Endpoint: enatsmartgate.com/api/auth/register (POST)
+
+        Description: Creates a new admin account.
+
+        Host/Base_URL: enatsmartgate.com or localhost:5000
+        Request
+        Content-Type: application/json
+        Body
+        {
+          "full_name": "Admin User",
+          "email": "admin@gmail.com",
+          "phone": "0911223344",
+          "password": "12345678",
+          "role": "admin"
+        }
+        Successful Response (201 CREATED)
+        Content-Type: application/json
+        {
+          "success": true,
+          "message": "User created successfully",
+          "data":{
+            "user":{
+              "id":1,
+              "full_name":"Admin User",
+              "email":"admin@gmail.com",
+              "role":"admin"
+            }
+          }
+        }
+
+        Error Responses
+        Description: Incorrect data inputs or missing parameters.
+        Status Code: 400 Bad Request
+        {
+        "success": false,
+        "error": "Bad Request",
+        "message": "Provided parameters are invalid."
+        }
+
+        Description: Email already registered.
+        Status Code: 409 Conflict
+        {
+        "success": false,
+        "error": "Conflict",
+        "message": "Admin account already exists."
+        }
+
+        Description: Server error occurred.
+        Status Code: 500 Internal Server Error
+        {
+        "success": false,
+        "error": "Internal Server Error",
+        "message": "Something went wrong! Please try again later."
+        }
+
+    **1.2 User Login
+        Endpoint: enatsmartgate.com/api/auth/login (POST)
+        Description: Authenticates admin and generates JWT token.
+        Host/Base_URL: enatsmartgate.com or localhost:5000
+
+        Request
+        Content-Type: application/json
+        Body
+        {
+        "email": "admin@gmail.com",
+        "password": "12345678"
+        }
+        Successful Response (200 OK)
+        {
+          "success":true,
+          "message":"Login successful",
+          "token":"jwt_token",
+          "data":{
+            "user":{
+              "id":1,
+              "role":"admin"
+            }
+          }
+        }
+
+        Error Response
+            Description: Invalid email or password.
+            Status Code: 401 Unauthorized
+            {
+            "success": false,
+            "error": "Unauthorized",
+            "message": "Invalid email or password."
+            }
+
+**2. residents API Design
+    2.1 GET /api/residents: Get all residents.
+    2.2 GET /api/residents/{resident_id}: Get specific resident by ID.
+    2.3 POST /api/residents: Create new resident.
+    2.4 PATCH /api/residents/{resident_id}: Update resident by ID.
+    2.5 DELETE /api/residents/{resident_id}: Delete resident by ID.
+**2. residents API DOCS
+  2.1 Get All Residents
+    Endpoint: GET /api/residents
+
+    Description:
+    Retrieves all residents in the compound system.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    Successful Response (200 OK)
+    {
+    "success": true,
+    "message": "Residents retrieved successfully.",
+    "data": {
+        "residents": [
+        {
+            "resident_id": 1,
+            "full_name": "Abebe Kebede",
+            "phone": "0911223344",
+            "house_number": "B-12",
+            "status": "active","created_at": "2026-05-19T10:00:00Z",
+            "updated_at": "2026-05-19T10:00:00Z"
+        }
+        ]
+    }
+    }
+    Error Responses
+    401 Unauthorized
+    {
+    "success": false,
+    "error": "Unauthorized",
+    "message": "You are not authorized, Please sign in."
+    }
+    500 Internal Server Error
+    {
+    "success": false,
+    "error": "Internal Server Error",
+    "message": "Something went wrong! Please try again later."
+    }
+  2.2 Get Specific Resident By ID
+    Endpoint: GET /api/residents/{resident_id}
+
+    Description:
+    Retrieves a specific resident by ID.
+    URL Path Parameter
+    resident_id (integer, required)
+    Successful Response (200 OK)
+    {
+    "success": true,
+    "message": "Resident retrieved successfully.",
+    "data": {
+        "resident": {
+        "resident_id": 1,
+        "full_name": "Abebe Kebede",
+        "phone": "0911223344",
+        "house_number": "B-12",
+        "status": "active",
+        "created_at": "2026-05-19T10:00:00Z",
+        "updated_at": "2026-05-19T10:00:00Z"
+        }
+    }
+    }
+  2.3 Create New Resident
+    Endpoint: POST /api/residents
+
+    Description:
+    Creates a new resident account in the compound system.
+    Request
+    Content-Type: application/json
+    Authorization: Bearer TOKEN
+    Request Body
+    {
+      "full_name":"Abebe Kebede",
+      "phone":"0911223344",
+      "email":"abebe@gmail.com",
+      "house_number":"B-12"
+    }
+
+    Successful Response (201 CREATED)
+    {
+    "success": true,
+    "message": "Resident created successfully.",
+    "data": {
+        "resident": {
+        "resident_id": 1,
+        "full_name": "Abebe Kebede",
+        "phone": "0911223344",
+        "house_number": "B-12",
+        "status": "active"
+        }
+    }
+    }
+  2.4 Update Resident By ID
+    Endpoint: PATCH /api/residents/{resident_id}
+
+    Description:
+    Updates resident information by ID.
+    Request Body
+    {
+    "phone": "0999888777"
+    }
+    Successful Response (200 OK)
+    {
+    "success": true,
+    "message": "Resident updated successfully."
+    }
+  2.5 Delete Resident By ID
+    Endpoint: DELETE /api/residents/{resident_id}
+
+    Description:
+    Deletes a resident from the system.
+    Successful Response (200 OK)
+    {
+    "success": true,
+    "message": "Resident deleted successfully."
+    }
+
+**3. vehicles API Design
+  3.1 GET /api/vehicles: Get all vehicles.
+  3.2 GET /api/vehicles/{vehicle_id}: Get specific vehicle by ID.
+  3.3 POST /api/vehicles: Register new vehicle.
+  3.4 PATCH /api/vehicles/{vehicle_id}: Update vehicle by ID.
+  3.5 DELETE /api/vehicles/{vehicle_id}: Delete vehicle by ID.
+**3. vehicles API DOCS
+  3.1 Get All Vehicles
+    Endpoint: GET /api/vehicles
+
+    Description:
+    Retrieves all registered vehicles in the system.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Vehicles retrieved successfully.",
+      "data": {
+        "vehicles": [
+          {
+            "vehicle_id": 1,
+            "resident_id": 1,
+            "plate_number": "AA-12345",
+            "vehicle_model": "Toyota Corolla",
+            "vehicle_color": "White",
+            "rfid_tag": "A7F2D11C",
+            "status": "active",
+            "created_at": "2026-05-19T10:00:00Z",
+            "updated_at": "2026-05-19T10:00:00Z"
+          }
+        ]
+      }
+    }
+    Error Responses
+    401 Unauthorized
+    {
+      "success": false,
+      "error": "Unauthorized",
+      "message": "You are not authorized, Please sign in."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  3.2 Get Specific Vehicle By ID
+    Endpoint: GET /api/vehicles/{vehicle_id}
+
+    Description:
+    Retrieves a specific vehicle by ID.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    vehicle_id (integer, required)
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Vehicle retrieved successfully.",
+      "data": {
+        "vehicle": {
+          "vehicle_id": 1,
+          "resident_id": 1,
+          "plate_number": "AA-12345",
+          "vehicle_model": "Toyota Corolla",
+          "vehicle_color": "White",
+          "rfid_tag": "A7F2D11C",
+          "status": "active",
+          "created_at": "2026-05-19T10:00:00Z",
+          "updated_at": "2026-05-19T10:00:00Z"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The vehicle you are looking for was not found."
+    }
+  3.3 Register New Vehicle
+    Endpoint: POST /api/vehicles
+
+    Description:
+    Registers a resident vehicle and assigns RFID tag.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Content-Type: application/json
+    Authorization: Bearer TOKEN
+    Request Body
+    {
+      "resident_id":1,
+      "plate_number":"AA-12345",
+      "vehicle_model":"Toyota Corolla",
+      "vehicle_color":"White",
+      "vehicle_type":"car",
+      "rfid_tag":"A7F2D11C"
+    }
+    Successful Response (201 CREATED)
+    {
+      "success": true,
+      "message": "Vehicle retrieved successfully.",
+      "data": {
+        "vehicle": {
+          "vehicle_id": 1,
+          "resident_id": 1,
+          "plate_number": "AA-12345",
+          "vehicle_model": "Toyota Corolla",
+          "vehicle_color": "White",
+          "rfid_tag": "A7F2D11C",
+          "status": "active",
+          "created_at": "2026-05-19T10:00:00Z",
+          "updated_at": "2026-05-19T10:00:00Z"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    409 Conflict
+    {
+      "success": false,
+      "error": "Conflict",
+      "message": "Vehicle already exists."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  3.4 Update Vehicle By ID
+    Endpoint: PATCH /api/vehicles/{vehicle_id}
+
+    Description:
+    Updates vehicle information by ID.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Content-Type: application/json
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    vehicle_id (integer, required)
+    Request Body
+    {
+      "vehicle_color": "Black",
+      "status": "active"
+    }
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Vehicle updated successfully.",
+      "data": {
+        "vehicle": {
+          "vehicle_id": 1,
+          "plate_number": "AA-12345",
+          "vehicle_color": "Black",
+          "status": "active"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The vehicle you are looking for was not found."
+    }
+    409 Conflict
+    {
+      "success": false,
+      "error": "Conflict",
+      "message": "Vehicle already exists."
+    }
+  3.5 Delete Vehicle By ID
+    Endpoint: DELETE /api/vehicles/{vehicle_id}
+
+    Description:
+    Deletes a vehicle from the system.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    vehicle_id (integer, required)
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Vehicle deleted successfully."
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The vehicle you are looking for was not found."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+
+**4. payments API Design
+  4.1 GET /api/payments: Get all payments.
+  4.2 GET /api/payments/{payment_id}: Get payment by ID.
+  4.3 GET /api/payments/{payment_id/payments}: resident payment history.
+  4.4 POST /api/payments: Create payment.
+  4.5 PATCH /api/payments/{payment_id/pay}: confirm payment by ID.
+  4.6 PATCH /api/payments/{payment_id}:Update payment by ID
+  4.7 PATCH /api/payments/{payment_id/overdue}:mark overdue by id.
+  4.8 DELETE /api/payments/{payment_id}: Delete payment by ID.
+**4. payments API DOCS
+  4.1 Get All Payments
+    Endpoint: GET /api/payments
+
+    Description:
+    Retrieves all payment records in the system.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Payments retrieved successfully",
+      "data": {
+        "payments": [
+          {
+            "id": 1,
+            "resident_id": 10,
+            "resident_name": "Abebe Kebede",
+            "house_number": "B-12",
+            "amount": 5000,
+            "payment_month": "2026-05-01",
+            "status": "paid",
+            "payment_method": "cash",
+            "paid_at": "2026-05-19T10:00:00Z",
+            "created_at": "2026-05-19T10:00:00Z"
+          }
+        ]
+      }
+    }
+    Error Responses
+    401 Unauthorized
+    {
+      "success": false,
+      "error": "Unauthorized",
+      "message": "You are not authorized, Please sign in."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  4.2 Get Specific Payment By ID
+    Endpoint: GET /api/payments/{payment_id}
+
+    Description:
+    Retrieves a specific payment record by ID.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    payment_id (integer, required)
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Payment retrieved successfully",
+      "data": {
+        "payment": {
+          "id":1,
+          "resident_id":10,
+          "amount":5000,
+          "payment_month":"2026-05-01",
+          "status":"paid",
+          "payment_method":"cash",
+          "paid_at":"2026-05-19T10:00:00Z"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The payment you are looking for was not found."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  4.3 Resident Payment History
+      Endpoint:GET /api/residents/:id/payments
+      Response:
+      {
+        "success":true,
+        "data":{
+          "resident":{
+              "id":10,
+              "name":"Abebe Kebede"
+          },
+          "payments":[
+              {
+              "month":"2026-05",
+              "amount":5000,
+              "status":"paid"
+              },
+              {
+              "month":"2026-06",
+              "amount":5000,
+              "status":"pending"
+              }
+          ]
+        }
+      }  
+  4.4 Create Payment
+    Endpoint: POST /api/payments
+
+    Description:
+    Creates and records a new resident payment.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Content-Type: application/json
+    Authorization: Bearer TOKEN
+    Request Body
+    {
+      "resident_id":10,
+      "amount":5000,
+      "payment_month":"2026-05-01",
+      "payment_method":"cash"
+    }
+    Backend Creates
+    {
+     "status":"pending"
+    }
+    Successful Response (201 CREATED)
+    {
+      "success":true,
+      "message":"Payment created successfully",
+      "data":{
+        "payment":{
+          "id":20,
+          "resident_id":10,
+          "amount":5000,
+          "payment_month":"2026-05-01",
+          "status":"pending"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "Resident not found."
+    }
+    409 Conflict
+    {
+      "success": false,
+      "error": "Conflict",
+      "message": "Payment already exists for this month."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  4.5 Confirm Payment by ID
+     Endpoint: PATCH /api/payments/:id/pay
+     Description: for payment confirmation
+     ONLY for ADMIN and CASHIER
+     
+     Request Body
+     {
+      "payment_method":"cash"
+    }
+    Backend Update
+    status='paid'
+    paid_at=NOW()
+
+    Success Response
+    {
+      "success":true,
+      "message":"Payment confirmed successfully",
+      "data":{
+          "id":20,
+          "status":"paid",
+          "paid_at":"2026-05-19T11:30:00Z"
+      }
+    }  
+  4.6 Update Payment By ID
+    Endpoint: PATCH /api/payments/{payment_id}
+
+    Description:
+    Updates payment information by ID.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Content-Type: application/json
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    payment_id (integer, required)
+    Request Body
+    {
+      "amount":6000,
+      "payment_method":"bank"
+    }
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Payment updated successfully.",
+      "data": {
+        "payment": {
+          "payment_id": 1,
+          "resident_id": 1,
+          "amount": 6000,
+          "payment_month": "2026-05-01",
+          "status": "paid"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The payment you are looking for was not found."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  4.7 Mark Payment Overdue
+      Endpoint: PATCH /api/payments/:id/overdue
+      Description
+      Marks unpaid payment as overdue.
+      Used by:
+      Admin
+      Automatic monthly scheduler
+
+      Response
+      {
+        "success":true,
+        "message":"Payment marked as overdue"
+      }  
+  4.8 Delete Payment By ID
+    Endpoint: DELETE /api/payments/{payment_id}
+
+    Description:
+    Deletes a payment record from the system.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    payment_id (integer, required)
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Payment deleted successfully."
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The payment you are looking for was not found."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+
+**5. access_control API Design
+  5.1 POST /api/access/check: Validate vehicle access using RFID.
+  5.2 GET /api/access-logs: Get all gate access logs.
+  5.3 GET /api/access-logs/{access_log_id}
+**5. access_control API DOCS
+  5.1 Check Vehicle Access
+    Endpoint: POST /api/access/check
+
+    Description: Validates vehicle RFID tag and checks resident payment status for gate access.
+
+    Host/Base_URL: enatsmartgate.com or localhost:5000
+    Request
+    Content-Type: application/json
+    Request Body
+    {
+      "rfid_tag": "A7F2D11C"
+    }
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "access": true,
+      "message": "Access granted.",
+      "data": {
+        "resident": {
+          "resident_id": 1,
+          "full_name": "Abebe Kebede",
+          "house_number": "B-12"
+        },
+        "vehicle": {
+          "vehicle_id": 1,
+          "plate_number": "AA-12345"
+        }
+      }
+    }
+    Failed Response (403 Forbidden)
+    {
+      "success": false,
+      "access": false,
+      "message": "Access denied. Payment not found."
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided RFID tag is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "Vehicle not found."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  5.2 Get All Access Logs
+    Endpoint: GET /api/access-logs
+
+    Description:
+    Retrieves all gate access logs in the system.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Access logs retrieved successfully.",
+      "data": {
+        "access_logs": [
+          {
+            "access_log_id": 1,
+            "vehicle_id": 1,
+            "resident_name": "Abebe Kebede",
+            "plate_number": "AA-12345",
+            "access_result": "granted",
+            "access_time": "2026-05-19T10:00:00Z"
+          }
+        ]
+      }
+    }
+    Error Responses
+    401 Unauthorized
+    {
+      "success": false,
+      "error": "Unauthorized",
+      "message": "You are not authorized, Please sign in."
+    }
+    403 Forbidden
+    {
+      "success": false,
+      "error": "Forbidden",
+      "message": "You do not have permission."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+  5.3 Get Specific Access Log By ID
+    Endpoint: GET /api/access-logs/{access_log_id}
+
+    Description:
+    Retrieves a specific gate access log by ID.
+
+    Host/Base_URL:
+    enatsmartgate.com
+    or
+    localhost:5000
+    Request
+    Authorization: Bearer TOKEN
+    URL Path Parameter
+    access_log_id (integer, required)
+    Successful Response (200 OK)
+    {
+      "success": true,
+      "message": "Access log retrieved successfully.",
+      "data": {
+        "access_log": {
+          "access_log_id": 1,
+          "vehicle_id": 1,
+          "resident_name": "Abebe Kebede",
+          "plate_number": "AA-12345",
+          "access_result": "granted",
+          "access_time": "2026-05-19T10:00:00Z"
+        }
+      }
+    }
+    Error Responses
+    400 Bad Request
+    {
+      "success": false,
+      "error": "Bad Request",
+      "message": "Provided parameter is invalid."
+    }
+    404 Not Found
+    {
+      "success": false,
+      "error": "404 Not Found",
+      "message": "The access log you are looking for was not found."
+    }
+    500 Internal Server Error
+    {
+      "success": false,
+      "error": "Internal Server Error",
+      "message": "Something went wrong! Please try again later."
+    }
+
