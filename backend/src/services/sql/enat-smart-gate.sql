@@ -50,6 +50,7 @@ CREATE TABLE vehicles (
   vehicle_model VARCHAR(50) NOT NULL,
   vehicle_color VARCHAR(30),
   vehicle_type VARCHAR(30),
+  CHECK(vehicle_type IN ('car','motorcycle','truck','other'))
   rfid_tag VARCHAR(100) UNIQUE NOT NULL,
   status VARCHAR(20) DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -69,6 +70,7 @@ CREATE TABLE payments (
   id INT AUTO_INCREMENT PRIMARY KEY,
   resident_id INT NOT NULL,
   amount DECIMAL(10,2) NOT NULL,
+  transaction_id VARCHAR(50),
   payment_month DATE NOT NULL,
   status VARCHAR(20) DEFAULT 'pending',
   paid_at TIMESTAMP NULL,
@@ -107,6 +109,15 @@ CREATE TABLE access_logs (
   CHECK(access_result IN ('granted','denied'))
 
 );
+
+CREATE TABLE settings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  monthly_fee DECIMAL(10,2) NOT NULL DEFAULT 1500,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  ON UPDATE CURRENT_TIMESTAMP
+);
+INSERT INTO settings (monthly_fee)
+VALUES (1500);
 
 ------------------------------------------------------------
 

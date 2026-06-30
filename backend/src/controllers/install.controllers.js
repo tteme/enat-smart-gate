@@ -1,5 +1,5 @@
 // Import the install service
-import { installService } from "../services/install.service.js";
+import { installService } from "../services/install.services.js";
 
 // A function to handle the install request
 export const installController = async (req, res) => {

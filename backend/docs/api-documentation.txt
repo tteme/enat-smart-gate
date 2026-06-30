@@ -614,8 +614,7 @@ Enat Smart Gate is a smart vehicle access and payment control system for residen
     Request Body
     {
       "resident_id":10,
-      "amount":5000,
-      "payment_month":"2026-05-01",
+      "months",
       "payment_method":"cash"
     }
     Backend Creates

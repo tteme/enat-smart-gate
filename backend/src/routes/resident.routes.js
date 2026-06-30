@@ -16,7 +16,7 @@ import {
   createResidentController,
   updateResidentByIdController,
   deleteResidentByIdController,
-} from "../controllers/resident.controller.js";
+} from "../controllers/resident.controllers.js";
 
 const router = Router();
 

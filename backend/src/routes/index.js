@@ -1,14 +1,17 @@
-// Import the express module
 import { Router } from "express";
-// Import the install router
-import installRouter from "./install.route.js";
+import installRouter from "./install.routes.js";
 import authRoutes from "./auth.routes.js";
 import residentRoutes from "./resident.routes.js";
+import vehicleRoutes from "./vehicle.routes.js";
+import paymentRoutes from "./payment.routes.js";
 
-// Import the router module
+
 const router = Router();
+
 router.use(installRouter);
 router.use("/auth", authRoutes);
 router.use(residentRoutes);
+router.use(vehicleRoutes);
+router.use(paymentRoutes);
 
 export default router;

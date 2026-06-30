@@ -1,7 +1,7 @@
 // Import express module
 import { Router } from "express";
 // Import the install controller
-import { installController } from "../controllers/install.controller.js";
+import { installController } from "../controllers/install.controllers.js";
 
 // Import the router module
 const router = Router();
